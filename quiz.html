@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tech Quiz Arena — Teal</title>
+<style>
+  /* ---------- Reset & Base ---------- */
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, Poppins, system-ui, sans-serif;}
+  html,body{height:100%;}
+  body{
+    background: linear-gradient(180deg,#062b2b 0%, #083742 45%, #0b5570 100%);
+    color:#e9fbff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:50px;
+  }
+
+  /* ---------- CARD ---------- */
+  .card {
+    width:100%;
+    max-width:1000px;
+    border-radius:50px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    box-shadow: 0 12px 30px rgba(3,20,24,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    padding:50px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  /* ---------- PARTICLES (CSS-only subtle) ---------- */
+  .card::before, .card::after{
+    content:"";
+    position:absolute;
+    width:600px;height:600px;border-radius:50%;
+    pointer-events:none;filter:blur(40px);opacity:0.12;
+  }
+  .card::before{
+    background: radial-gradient(circle at 30% 30%, #1ee3d8 0%, transparent 40%);
+    top:-220px;left:-300px; transform:translateZ(0);
+    animation: float1 8s ease-in-out infinite;
+  }
+  .card::after{
+    background: radial-gradient(circle at 70% 70%, #3ecfff 0%, transparent 30%);
+    bottom:-260px;right:-280px; transform:translateZ(0);
+    animation: float2 10s ease-in-out infinite;
+  }
+  @keyframes float1{0%{transform:translateY(0)}50%{transform:translateY(18px)}100%{transform:translateY(0)}}
+  @keyframes float2{0%{transform:translateY(0)}50%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+
+  /* ---------- TITLE ---------- */
+  .titleWrap{
+    display:flex;align-items:center;gap:18px;margin-bottom:18px;flex-wrap:wrap;
+  }
+  .logoBox{
+    width:76px;height:76px;border-radius:14px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    display:grid;place-items:center;backdrop-filter: blur(4px);
+    box-shadow: 0 6px 18px rgba(5,40,40,0.35);
+  }
+  .logoBox svg{width:44px;height:44px;filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));}
+  h1.appTitle{
+    font-size:34px;line-height:1;color:#eafffb;font-weight:800;
+    background: linear-gradient(90deg, #2fead6, #5fe9ff, #0ea8d6);
+    -webkit-background-clip: text; background-clip:text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 6px 30px rgba(14,168,214,0.08);
+    animation: titleGradient 4s linear infinite;
+  }
+  @keyframes titleGradient{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  .subtitle{color:rgba(233,251,255,0.85);font-size:14px;margin-top:6px}
+
+  /* ---------- SELECTS (glass-morphism boxes) ---------- */
+  .controls{
+    display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;
+  }
+  .control {
+    flex:1 1 220px;min-width:220px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;padding:12px;backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.04);
+    transition:all .25s ease;cursor:pointer;
+  }
+  .control:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(4,30,30,0.18);}
+  .control label{display:block;font-size:12px;color:rgba(225,249,251,0.8);margin-bottom:8px}
+  .control select{
+    width:100%;padding:10px;border-radius:8px;border:none;font-size:15px;color:#02333a;
+    background: linear-gradient(180deg,#eaffff,#cfffff); -webkit-appearance:none;appearance:none;
+  }
+
+  /* ---------- START BUTTON ---------- */
+  .startRow{display:flex;justify-content:center;margin-top:20px}
+  .startBtn{
+    background: linear-gradient(90deg,#00f0d6,#00b9ff);
+    color:#002b2b;padding:12px 20px;border-radius:12px;border:none;font-weight:700;
+    cursor:pointer;box-shadow:0 10px 30px rgba(3,20,24,0.5), 0 0 18px rgba(0,200,210,0.12);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .startBtn:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(3,20,24,0.6), 0 0 30px rgba(0,200,210,0.22);}
+  .startBtn:active{transform:translateY(-2px)}
+
+  /* ---------- QUIZ LAYOUT ---------- */
+  .quizHeader{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:12px}
+  .quizHeader .left{display:flex;flex-direction:column}
+  .quizCategory{font-weight:1000;font-size:30px;color:#dffefa}
+  .quizMeta{font-size:18px;color:rgba(223,255,250,0.9);margin-top:6px}
+  .quizRight{display:flex;align-items:center;gap:14px}
+
+  .statusRow{display:flex;align-items:center;gap:12px}
+  .timer{
+    min-width:140px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);
+    padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);
+    display:flex;align-items:center;gap:10px;font-weight:700;color:#dffefa;
+  }
+
+  .progressWrap{flex:1;}
+  .progressTrack{height:10px;background:rgba(255,255,255,0.06);border-radius:999px;overflow:hidden;}
+  .progressFill{height:10px;background:linear-gradient(90deg,#00f0d6,#00b9ff);width:0%;transition:width .45s ease;}
+
+  /* ---------- QUESTION BOX ---------- */
+  .questionArea{margin-top:18px;padding:18px;border-radius:12px;background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02);}
+  #questionText{font-size:20px;margin-bottom:12px;color:#e8fffe;font-weight:700}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .optBtn{
+    border-radius:10px;padding:10px 12px;border:none;background:linear-gradient(180deg,#f5ffff,#e0ffff);
+    color:#012b30;font-weight:700;cursor:pointer;text-align:left;transition:transform .08s ease, box-shadow .12s;
+    box-shadow: 0 6px 18px rgba(2,20,20,0.08);
+  }
+  .optBtn:hover{transform:translateY(-4px)}
+  .optBtn:disabled{opacity:0.7;cursor:default;transform:none}
+
+  /* correct/wrong */
+  .opt-correct{background:linear-gradient(180deg,#d6ffef,#61cfb8);box-shadow:0 8px 22px rgba(0,200,150,0.12)}
+  .opt-wrong{background:linear-gradient(180deg,#ffdfe1,#eb808e);box-shadow:0 8px 22px rgba(255,80,110,0.08)}
+
+  /* ---------- Hint Box (always visible outline) ---------- */
+  .hintWrap{margin-top:14px;cursor:pointer;user-select:none;}
+  .hintToggle{
+    border-radius:10px;padding:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px dashed rgba(255,255,255,0.06);color:#dffefa;font-weight:700;display:flex;align-items:center;gap:10px;
+  }
+  .hintToggle small{font-weight:600;color:rgba(223,255,250,0.85)}
+  .hintContent{
+    overflow:hidden; max-height:0; transition:max-height .45s cubic-bezier(.2,.9,.2,1), padding .3s;
+    background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.01));border-radius:10px;margin-top:10px;padding:0 12px;
+    border-left: 3px solid rgba(0,240,214,0.12);
+  }
+  .hintContent.open{max-height:160px;padding:12px;}
+  .hintText{color:#dffefa;font-size:14px;line-height:1.4}
+
+  /* ---------- FOOT / NEXT BUTTON ---------- */
+  .actions{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:12px}
+  .nextBtn{
+    background: linear-gradient(90deg,#00b6d8,#00ffdd);
+    border:none;padding:10px 18px;border-radius:10px;color:#002b2b;font-weight:800;cursor:pointer;
+    box-shadow:0 8px 26px rgba(0,180,200,0.12);
+  }
+  .nextBtn:disabled{opacity:0.6;cursor:default}
+
+  /* ---------- RESULT SCREEN ---------- */
+  .resultBox{display:flex;padding:18px;margin-top:6px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+ 
+  .qaList {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.qaItem {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-left: 4px solid rgba(0, 240, 214, 0.25);
+  word-wrap: break-word;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+  .qaItem .correct{color:#62a4b4;font-weight:700}
+  .qaItem .wrong{color:#da575f;font-weight:700}
+
+  /* responsive */
+  @media (max-width:720px){
+    .controls{flex-direction:column}
+    .quizHeader{flex-direction:column;align-items:flex-start;gap:10px}
+    .statusRow{flex-direction:column;align-items:flex-start}
+    .progressWrap{width:100%}
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="app">
+
+    <!-- TITLE & SELECTS -->
+    <div id="titleScreen">
+      <div class="titleWrap">
+        <div class="logoBox" aria-hidden="true">
+          <!-- simple icon -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L19 6v6c0 5-4 9-7 11-3-2-7-6-7-11V6l7-4z" fill="#00f0d6"/>
+            <path d="M12 7a5 5 0 100 10 5 5 0 000-10z" fill="#00b9ff" opacity="0.9"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="appTitle">Tech Quiz Arena</h1>
+          <div class="subtitle">Test your tech knowledge — select options below and press Start</div>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="quiz options">
+        <div class="control">
+          <label>Category</label>
+          <select id="categorySelect" aria-label="Category">
+            <option value="">Choose category</option>
+            <option>Programming</option>
+            <option>AI & ML</option>
+            <option>Cybersecurity</option>
+            <option>Cloud Computing</option>
+            <option>Databases</option>
+            <option>General Knowledge</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label>Difficulty</label>
+          <select id="difficultySelect" aria-label="Difficulty">
+            <option value="">Choose difficulty</option>
+            <option>Easy</option>
+            <option>Medium</option>
+            <option>Hard</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label>Question Type</label>
+          <select id="typeSelect" aria-label="Question Type">
+            <option value="">Choose type</option>
+            <option>MCQ</option>
+            <option>TF</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="startRow">
+        <button class="startBtn" id="startBtn">Start Quiz</button>
+      </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quizScreen" style="display:none">
+      <div class="quizHeader">
+        <div class="left">
+          <div class="quizCategory" id="quizCategory">Category</div>
+          <div class="quizMeta" id="quizMeta">Difficulty • Type</div>
+        </div>
+
+        <div class="quizRight">
+          <div class="statusRow">
+            <div class="timer" id="timer">⏱ 30s</div>
+            <div class="progressWrap" style="min-width:200px;">
+              <div class="progressTrack"><div class="progressFill" id="progressFill"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="questionArea">
+        <div id="questionText">Question goes here</div>
+        <div class="options" id="optionsContainer"></div>
+
+        <div class="hintWrap" id="hintWrap" title="Click to reveal hint (slide-down)">
+          <div class="hintToggle" id="hintToggle">💡 <small>Click here for a hint</small></div>
+          <div class="hintContent" id="hintContent"><div class="hintText" id="hintText"></div></div>
+        </div>
+
+        <div class="actions">
+          <div style="color:rgba(235,255,255,0.85);font-size:13px">Question <span id="qIndex">1</span> / <span id="qTotal">6</span></div>
+          <button class="nextBtn" id="nextBtn">Next</button>
+        </div>
+      </div>
+
+      <div class="resultBox" id="partialResult" style="display:none;margin-top:14px">
+        <!-- optionally used for inline feedback -->
+      </div>
+    </div>
+
+
+  </div>
+    <!-- RESULT SCREEN -->
+    <div id="resultScreen" style="display:flex">
+      <div class="resultBox">
+        <div class="scoreBig" id="scoreDisplay">You scored 0 / 6</div>
+        <div class="qaList" id="qaList"></div>
+        <div style="display:flex;justify-content:center;margin-top:14px">
+          <button class="startBtn" id="restartBtn">Restart Quiz</button>
+        </div>
+      </div>
+    </div>
+
+<script>
+/* ---------- Sample question bank (examples). Add your own entries here.
+   Each item: {category, difficulty, type, question, options (optional for TF), answer, hint}
+*/
+const staticBank = [
+  // --- Programming MCQs ---
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which of the following is a Python data type?', options:['integer','string','list','All of the above'], answer:'All of the above', hint:'Python has types like numbers, text, and collections. Think broad.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'What does HTML stand for?', options:['HyperText Markup Language','HighText Machine Language','Hyperlink Text Management Language','HyperTool Multi Language'], answer:'HyperText Markup Language', hint:'HTML is the language browsers read to display web pages.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which symbol is used for comments in Python?', options:['//','#','<!-- -->','/* */'], answer:'#', hint:'In Python, single-line comments start with a character commonly used for “hashes.”'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'In JavaScript, which keyword is used to declare a variable?', options:['var','int','let','declare'], answer:'var', hint:'One JS keyword for variables is old-fashioned but still works.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which of the following is used to create a function in Python?', options:['func','define','def','function'], answer:'def', hint:'In Python, defining functions uses a 3-letter keyword starting with “d”.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which operator is used for addition in most programming languages?', options:['+','-','*','/'], answer:'+', hint:'Standard arithmetic operator for sum.'},
+
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following is a mutable data type in Python?', options:['Tuple','List','String','FrozenSet'], answer:'List', hint:'Mutable = can change after creation. Which Python type allows item updates?'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'What is the main purpose of an IDE (Integrated Development Environment)?', options:['To compile code only','To write, debug, and run code efficiently','To design websites only','To store data'], answer:'To write, debug, and run code efficiently', hint:'IDE = More than just compiling. It combines writing, debugging, and running code.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following best describes “inheritance” in OOP?', options:['A way to hide data','A way for a class to acquire properties and methods of another class','A way to overload functions','A method of error handling'], answer:'A way for a class to acquire properties and methods of another class', hint:'Inheritance = a class reuses features of another.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'What is a “stack” data structure primarily based on?', options:['FIFO (First In First Out)','LIFO (Last In First Out)','Random Access','Binary Tree'], answer:'LIFO (Last In First Out)', hint:'Stack = last in, first out.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following is a compile-time error?', options:['Syntax error','Division by zero','Null pointer exception','Index out of range'], answer:'Syntax error', hint:'Compile-time error happens before execution, often due to syntax.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'In software development, what is “refactoring”?', options:['Writing new code from scratch','Improving existing code without changing its behavior','Removing bugs by changing logic','Optimizing hardware'], answer:'Improving existing code without changing its behavior', hint:'Refactoring = improving code structure, not changing its output.'},
+
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following is true about a “deadlock” in operating systems?', options:['It occurs when a program crashes unexpectedly','It occurs when two or more processes wait indefinitely for resources held by each other','It occurs when memory is full','It occurs during compilation'], answer:'It occurs when two or more processes wait indefinitely for resources held by each other', hint:'Deadlock = processes stuck waiting on each other forever.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'What is “polymorphism” in object-oriented programming?', options:['A function having multiple return types','The ability of objects to take many forms','A way to hide implementation details','A method to optimize memory usage'], answer:'The ability of objects to take many forms', hint:'Polymorphism = same interface, different behavior.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following sorting algorithms has the best average-case performance?', options:['Bubble Sort','Merge Sort','Selection Sort','Insertion Sort'], answer:'Merge Sort', hint:'Best average-case sort = divide & conquer beats simple comparison.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'In databases, what is “normalization”?', options:['Compressing data to save space','Structuring data to reduce redundancy and improve integrity','Backing up the database','Encrypting the database'], answer:'Structuring data to reduce redundancy and improve integrity', hint:'Normalization = organize data to remove repetition.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following best describes “dead code elimination”?', options:['Removing code that never executes','Deleting comments','Optimizing loops','Refactoring functions'], answer:'Removing code that never executes', hint:'Dead code elimination = remove unused or unreachable code.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'In networking, what is the main difference between TCP and UDP?', options:['TCP is faster than UDP','TCP is connection-oriented, UDP is connectionless','UDP guarantees delivery, TCP does not','TCP works only on local networks'], answer:'TCP is connection-oriented, UDP is connectionless', hint:'TCP vs UDP = think reliability vs speed.'},
+
+  // --- Programming True/False ---
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'Python is a high-level programming language.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'JavaScript can only run on the server side.', answer:'False', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'A list in Python is mutable.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'HTML is a programming language.', answer:'False', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'The + operator can be used to add numbers in most programming languages.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'C++ supports object-oriented programming.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'In Python, tuples are immutable.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Inheritance allows a class to reuse properties of another class.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'A stack follows the FIFO principle.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Accessing an element by index in an array has O(1) time complexity.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Syntax errors are detected at runtime.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Refactoring changes the behavior of the program.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'A deadlock can occur when multiple processes wait indefinitely for each other’s resources.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Polymorphism allows objects to take multiple forms.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Merge sort has a better average-case performance than bubble sort.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Regularization techniques like L1 and L2 increase overfitting.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Neural networks with multiple hidden layers are called deep neural networks.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Vanishing gradients can slow down learning in deep layers.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+
+  // --- AI & ML MCQs ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'What does “ML” stand for?', options:['Machine Learning','Mobile Learning','Multi Language','Model Logic'], answer:'Machine Learning', hint:'ML abbreviation.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of the following is a type of machine learning?', options:['Supervised Learning','Automated Learning','Conditional Learning','Reactive Learning'], answer:'Supervised Learning', hint:'Supervised vs other learning types.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'What is the main goal of AI (Artificial Intelligence)?', options:['To make computers perform tasks intelligently','To store large amounts of data','To create faster hardware','To replace internet'], answer:'To make computers perform tasks intelligently', hint:'AI goal: make machines act “intelligently.”'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of these is an example of AI in daily life?', options:['Voice assistants (e.g., Siri, Alexa)','Calculator','Electric fan','Light bulb'], answer:'Voice assistants (e.g., Siri, Alexa)', hint:'Real-world AI: devices that understand language or context.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'In machine learning, what is “training data”?', options:['Data used to test the model','Data used to teach the model patterns','Data stored in database','Data used for visualization'], answer:'Data used to teach the model patterns', hint:'Training data teaches patterns.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of the following is a popular Python library for ML?', options:['NumPy','Pandas','scikit-learn','Matplotlib'], answer:'scikit-learn', hint:'Popular ML Python library (focus on learning algorithms).'},
+  // --- AI & ML MCQs (Medium) ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is overfitting in ML?', options:['Model performs well on training data but poorly on new data','Model performs well on new data but poorly on training data','Model memorizes nothing','Model predicts perfectly'], answer:'Model performs well on training data but poorly on new data', hint:'Overfitting = model memorizes training, fails on new data.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'In ML, what is a label?', options:['Input data','The answer the model predicts','Model parameter','Random noise'], answer:'The answer the model predicts', hint:'Label = the “answer” the model predicts.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'Which technique groups data without labels?', options:['Classification','Clustering','Regression','Normalization'], answer:'Clustering', hint:'Clustering = grouping without labels.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is cross-validation?', options:['Training on all data','Checking model on unseen data','Testing multiple models randomly','Cleaning data'], answer:'Checking model on unseen data', hint:'Cross-validation = checking model on unseen data.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'Which metric is commonly used for classification?', options:['Accuracy','Variance','Correlation','Sum'], answer:'Accuracy', hint:'Accuracy = common metric for classification.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is feature scaling?', options:['Changing labels','Normalizing feature ranges','Encoding categories','Shuffling data'], answer:'Normalizing feature ranges', hint:'Feature scaling = normalize feature ranges.'},
+
+  // --- AI & ML MCQs (Hard) ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Which optimization method minimizes loss in ML?', options:['Gradient Descent','Random Search','Breadth-First Search','Hill Climbing'], answer:'Gradient Descent', hint:'Gradient Descent minimizes loss.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'What is the curse of dimensionality?', options:['Too few features','Too many features make learning hard','Model runs faster','Model becomes simpler'], answer:'Too many features make learning hard', hint:'Curse of dimensionality = too many features make learning hard.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Deep neural networks have how many hidden layers?', options:['1','2','Multiple','None'], answer:'Multiple', hint:'Deep neural networks = multiple hidden layers.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'In reinforcement learning, what does a policy define?', options:['Input features','Actions per state','Model architecture','Learning rate'], answer:'Actions per state', hint:'Reinforcement learning policy = defines actions per state.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Which regularization technique prevents overfitting by penalizing large weights?', options:['L1/L2','Dropout','Early Stopping','Momentum'], answer:'L1/L2', hint:'L1/L2 regularization = prevent overfitting by penalizing large weights.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'What is vanishing gradient?', options:['Gradient becomes zero slowing learning','Gradient increases too fast','Gradient is irrelevant','Gradient is constant'], answer:'Gradient becomes zero slowing learning', hint:'Vanishing gradient = slows learning in deep layers.'},
+
+  // --- AI & ML True/False ---
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Machine Learning is a subset of AI.', answer:'True', hint:'Focus on AI/ML definitions.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Supervised learning uses labeled data.', answer:'True', hint:'Supervised vs other learning types.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'AI cannot process natural language.', answer:'False', hint:'Real-world AI: devices that understand language or context.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Training data is used to teach patterns to a model.', answer:'True', hint:'Training data teaches patterns.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'scikit-learn is a Python library used for ML.', answer:'True', hint:'Popular ML Python library.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'AI systems are always conscious.', answer:'False', hint:'Focus on realistic AI capabilities.'},
+
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Overfitting occurs when a model memorizes training data but fails on new data.', answer:'True', hint:'Overfitting = model memorizes training, fails on new data.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Clustering requires labeled data.', answer:'False', hint:'Clustering = grouping without labels.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Cross-validation checks model performance on unseen data.', answer:'True', hint:'Cross-validation = checking model on unseen data.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Accuracy is a common metric for regression tasks.', answer:'False', hint:'Accuracy = common metric for classification.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Feature scaling normalizes ranges of features.', answer:'True', hint:'Feature scaling = normalize feature ranges.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Labels are input data in ML.', answer:'False', hint:'Label = the “answer” the model predicts.'},
+
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Gradient Descent minimizes the loss function.', answer:'True', hint:'Gradient Descent minimizes loss.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Too many features can make learning harder.', answer:'True', hint:'Curse of dimensionality = too many features make learning hard.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Deep neural networks have multiple hidden layers.', answer:'True', hint:'Deep neural networks = multiple hidden layers.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Reinforcement learning policy defines the model architecture.', answer:'False', hint:'Reinforcement learning policy = defines actions per state.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'L1/L2 regularization helps prevent overfitting.', answer:'True', hint:'L1/L2 regularization = prevent overfitting by penalizing large weights.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Vanishing gradients can slow down learning in deep layers.', answer:'True', hint:'Vanishing gradient = slows learning in deep layers.'},
+
+// --- Cybersecurity MCQs ---
+// Easy
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'What does “VPN” stand for?', options:['Virtual Private Network','Virtual Public Network','Verified Private Network','Variable Protocol Network'], answer:'Virtual Private Network', hint:'VPN = hides traffic & encrypts.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which of these is a common password attack?', options:['Phishing','Brute Force','Social Engineering','DDoS'], answer:'Brute Force', hint:'Brute force = trying all passwords.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'What does HTTPS indicate?', options:['HyperText Transfer Protocol Standard','Secure communication over the internet','High Transfer Protocol System','None'], answer:'Secure communication over the internet', hint:'HTTPS = secure web connection.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which device is used to block unauthorized network access?', options:['Switch','Firewall','Router','Modem'], answer:'Firewall', hint:'Firewall = blocks unauthorized access.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which of the following is a type of malware?', options:['Virus','Python','TCP','Firewall'], answer:'Virus', hint:'Virus = malware type.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Strong passwords typically include:', options:['Only letters','Only numbers','Letters, numbers, and symbols','Only symbols'], answer:'Letters, numbers, and symbols', hint:'Strong password = mix letters, numbers, symbols.'},
+
+// Medium
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is a “zero-day” vulnerability?', options:['A virus discovered today','A software flaw unknown to developers','Malware that deletes files','None'], answer:'A software flaw unknown to developers', hint:'Zero-day = unknown flaw.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'Which cryptographic technique uses two keys?', options:['Symmetric','Asymmetric','Hashing','Compression'], answer:'Asymmetric', hint:'Two-key crypto = public & private.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is “social engineering” in cybersecurity?', options:['Hacking using physical devices','Tricking people into revealing confidential info','Writing malware','Encrypting messages'], answer:'Tricking people into revealing confidential info', hint:'Social engineering = trick humans.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'Which protocol is secure for sending emails?', options:['HTTP','SMTP','SMTPS','FTP'], answer:'SMTPS', hint:'SMTPS = secure email protocol.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is a common sign of phishing?', options:['Unexpected email requesting personal info','Slow internet','Computer beeping','High CPU usage'], answer:'Unexpected email requesting personal info', hint:'Phishing = email asks for info unexpectedly.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What does SSL/TLS do?', options:['Encrypts network traffic','Deletes malware','Manages CPU load','Stores passwords'], answer:'Encrypts network traffic', hint:'SSL/TLS = encrypt network traffic.'},
+
+// Hard
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which attack exploits buffer overflow vulnerabilities?', options:['SQL Injection','DDoS','Stack Smashing','Phishing'], answer:'Stack Smashing', hint:'Buffer overflow exploit = stack smashing.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'What is the difference between symmetric and asymmetric encryption?', options:['Symmetric uses two keys, asymmetric uses one','Symmetric uses one key, asymmetric uses two','Both use one key','Both use two keys'], answer:'Symmetric uses one key, asymmetric uses two', hint:'Symmetric vs asymmetric = number of keys.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which protocol is considered more secure than WPA for Wi-Fi?', options:['WEP','WPA2','FTP','HTTP'], answer:'WPA2', hint:'WPA2 > WEP = Wi-Fi security.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'What is a “man-in-the-middle” attack?', options:['Attacker intercepts and alters communication','Attacker floods network','Attacker steals CPU cycles','Attacker deletes files'], answer:'Attacker intercepts and alters communication', hint:'Man-in-the-middle = intercept & change data.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which of the following is a key principle of cybersecurity?', options:['Confidentiality, Integrity, Availability','Speed, Accuracy, Redundancy','CPU, RAM, Storage','None'], answer:'Confidentiality, Integrity, Availability', hint:'CIA triad = core cybersecurity principle.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which hashing algorithm is considered insecure today?', options:['SHA-256','MD5','SHA-1','Bcrypt'], answer:'MD5', hint:'MD5 = outdated hash.'},
+
+// --- Cybersecurity True/False ---
+// Easy
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'VPN stands for Virtual Private Network.', answer:true, hint:'VPN = hides traffic & encrypts.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Brute force is a type of password attack.', answer:true, hint:'Brute force = trying all passwords.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'HTTPS ensures secure communication over the internet.', answer:true, hint:'HTTPS = secure web connection.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'A firewall blocks unauthorized network access.', answer:true, hint:'Firewall = blocks unauthorized access.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Virus is a type of malware.', answer:true, hint:'Virus = malware type.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Strong passwords contain letters, numbers, and symbols.', answer:true, hint:'Strong password = mix letters, numbers, symbols.'},
+
+// Medium
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'A zero-day vulnerability is unknown to software developers.', answer:true, hint:'Zero-day = unknown flaw.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Asymmetric encryption uses two keys: public and private.', answer:true, hint:'Two-key crypto = public & private.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Social engineering tricks people into revealing confidential information.', answer:true, hint:'Social engineering = trick humans.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'SMTPS is a secure protocol for sending emails.', answer:true, hint:'SMTPS = secure email protocol.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Phishing emails often request personal information unexpectedly.', answer:true, hint:'Phishing = email asks for info unexpectedly.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'SSL/TLS encrypts network traffic.', answer:true, hint:'SSL/TLS = encrypt network traffic.'},
+
+// Hard
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Stack smashing exploits buffer overflow vulnerabilities.', answer:true, hint:'Buffer overflow exploit = stack smashing.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Symmetric encryption uses one key; asymmetric encryption uses two keys.', answer:true, hint:'Symmetric vs asymmetric = number of keys.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'WPA2 is more secure than WEP for Wi-Fi networks.', answer:true, hint:'WPA2 > WEP = Wi-Fi security.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Man-in-the-middle attacks intercept and alter communication.', answer:true, hint:'Man-in-the-middle = intercept & change data.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Confidentiality, Integrity, and Availability are key principles of cybersecurity.', answer:true, hint:'CIA triad = core cybersecurity principle.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'MD5 hashing algorithm is considered insecure today.', answer:true, hint:'MD5 = outdated hash.'},
+
+// --- Cloud Computing & DevOps MCQs ---
+// Easy
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Which of the following is a popular cloud provider?', options:['AWS','Intel','Oracle','Cisco'], answer:'AWS', hint:'Popular cloud provider.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'SaaS stands for Software as a Service.', options:['True','False'], answer:'True', hint:'SaaS = software via cloud.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Which tool is used for version control?', options:['Git','Docker','Jenkins','Ansible'], answer:'Git', hint:'Git = version control.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'DevOps combines which two roles?', options:['Development and Operations','Development and Marketing','Design and Operations','Deployment and Security'], answer:'Development and Operations', hint:'DevOps combines what two roles?'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Docker is primarily used for?', options:['Containerization','Monitoring','CI/CD','Code Compilation'], answer:'Containerization', hint:'Docker = containerization.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'IaaS stands for?', options:['Infrastructure as a Service','Internet as a Service','Integration as a Service','Information as a Service'], answer:'Infrastructure as a Service', hint:'IaaS = virtual machines + storage.'},
+
+// Medium
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'What does CI/CD stand for?', options:['Continuous Integration/Continuous Deployment','Cloud Integration/Cloud Deployment','Code Integration/Code Deployment','Container Integration/Container Deployment'], answer:'Continuous Integration/Continuous Deployment', hint:'CI/CD = integrate & deploy continuously.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which tool automates configuration management?', options:['Jenkins','Docker','Ansible','Git'], answer:'Ansible', hint:'Ansible = automated configuration management.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which is an example of a public cloud?', options:['AWS','Private Server','Local VM','Personal Laptop'], answer:'AWS', hint:'Public cloud example.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Horizontal scaling means?', options:['Adding more servers','Increasing server CPU','Increasing storage only','Reducing latency'], answer:'Adding more servers', hint:'Horizontal scaling = add more servers.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which tool is used to manage containers?', options:['Docker','Kubernetes','Git','Jenkins'], answer:'Kubernetes', hint:'Kubernetes = manage containers.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Agile is related to?', options:['DevOps practices','Database management','Network security','Frontend development'], answer:'DevOps practices', hint:'Agile = DevOps practice.'},
+
+// Hard
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'What does IaC stand for?', options:['Infrastructure as Code','Integration and Control','Internet as Code','Instance as Cloud'], answer:'Infrastructure as Code', hint:'IaC = manage infrastructure via code.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Jenkins and GitHub Actions are used for?', options:['CI/CD automation','Containerization','Virtualization','Monitoring'], answer:'CI/CD automation', hint:'Jenkins + GitHub Actions integration.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Blue-green deployment is used to?', options:['Reduce downtime during updates','Increase security','Improve CPU usage','Monitor traffic'], answer:'Reduce downtime during updates', hint:'Blue-green deployment = reduce downtime during updates.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'PaaS abstracts what from developers?', options:['Infrastructure','Code','UI','Applications'], answer:'Infrastructure', hint:'PaaS = abstracts infrastructure from devs.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Rolling update is used for?', options:['Updating servers gradually','Instant system upgrade','Security patching only','Network routing'], answer:'Updating servers gradually', hint:'Rolling update = update servers gradually.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Which tool is used to monitor metrics in DevOps?', options:['Prometheus','Docker','Git','Jenkins'], answer:'Prometheus', hint:'Prometheus = monitor metrics.'},
+
+// --- Cloud Computing & DevOps True/False ---
+// Easy
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'SaaS stands for Software as a Service.', answer:'True', hint:'SaaS = software via cloud.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'Git is used for containerization.', answer:'False', hint:'Git is used for version control, not containerization.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'Docker is primarily used for containerization.', answer:'True', hint:'Docker = containerization.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'DevOps combines Development and Marketing roles.', answer:'False', hint:'DevOps combines Development and Operations.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'IaaS stands for Infrastructure as a Service.', answer:'True', hint:'IaaS = virtual machines + storage.'},
+
+// Medium
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'CI/CD stands for Continuous Integration and Continuous Deployment.', answer:'True', hint:'CI/CD = integrate & deploy continuously.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Ansible is used for automated configuration management.', answer:'True', hint:'Ansible = automated configuration management.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Horizontal scaling means increasing CPU power on a single server.', answer:'False', hint:'Horizontal scaling = add more servers.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Kubernetes is used to manage containers.', answer:'True', hint:'Kubernetes = manage containers.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Agile is unrelated to DevOps practices.', answer:'False', hint:'Agile = DevOps practice.'},
+
+// Hard
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'IaC stands for Infrastructure as Code.', answer:'True', hint:'IaC = manage infrastructure via code.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Blue-green deployment increases downtime during updates.', answer:'False', hint:'Blue-green deployment = reduce downtime during updates.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'PaaS abstracts infrastructure from developers.', answer:'True', hint:'PaaS = abstracts infrastructure from devs.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Rolling update updates servers gradually.', answer:'True', hint:'Rolling update = update servers gradually.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Prometheus is used to monitor metrics in DevOps.', answer:'True', hint:'Prometheus = monitor metrics.'},
+
+// --- Databases MCQs ---
+// Easy
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'SQL is used for?', options:['Database queries','Networking','OS Management','Programming'], answer:'Database queries', hint:'SQL = database query language.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Which SQL command fetches data?', options:['SELECT','INSERT','UPDATE','DELETE'], answer:'SELECT', hint:'SELECT = fetch data.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'MongoDB is an example of?', options:['NoSQL','SQL','File System','Cloud Storage'], answer:'NoSQL', hint:'NoSQL = MongoDB.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'DBMS stands for?', options:['Database Management System','Data Backup Management System','Distributed Memory System','Data Base Multi System'], answer:'Database Management System', hint:'DBMS abbreviation.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Which command removes a table in SQL?', options:['DROP','DELETE','REMOVE','TRUNCATE'], answer:'DROP', hint:'DROP removes a table.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Primary key is used to?', options:['Uniquely identify a record','Encrypt data','Connect servers','Index files'], answer:'Uniquely identify a record', hint:'Primary key = unique identifier.'},
+
+// Medium
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Normalization in databases is for?', options:['Removing redundancy','Creating backups','Encrypting data','Indexing'], answer:'Removing redundancy', hint:'Normalization = remove redundancy.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'JOIN in SQL is used to?', options:['Combine tables','Remove tables','Update data','Fetch only primary key'], answer:'Combine tables', hint:'JOIN = combine tables.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Index in a database is used to?', options:['Speed up searches','Slow down searches','Encrypt data','Store backups'], answer:'Speed up searches', hint:'Index speeds searches.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'ACID properties ensure?', options:['Reliability of transactions','High CPU usage','Network security','Version control'], answer:'Reliability of transactions', hint:'ACID properties = reliability of transactions.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'UPDATE command in SQL?', options:['Modifies data','Deletes tables','Fetches records','Creates DB'], answer:'Modifies data', hint:'UPDATE modifies data.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Key-value store is a type of?', options:['NoSQL storage','SQL database','Graph DB','Relational DB'], answer:'NoSQL storage', hint:'Key-value = NoSQL storage type.'},
+
+// Hard
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Sharding is used for?', options:['Splitting data for performance','Joining tables','Deleting data','Encryption'], answer:'Splitting data for performance', hint:'Sharding = split data for performance.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'LEFT JOIN returns?', options:['All left + matched right records','All right + matched left','Only left records','Only right records'], answer:'All left + matched right records', hint:'LEFT JOIN = all left + matched right records.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Denormalization is for?', options:['Performance optimization','Security','Data deletion','Indexing'], answer:'Performance optimization', hint:'Denormalization = combine tables for performance.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Neo4j is an example of?', options:['Graph database','SQL DB','NoSQL DB','Cloud Storage'], answer:'Graph database', hint:'Neo4j = graph database.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Transaction in DB is?', options:['Sequence executed as one','Single query','Backup','Indexing'], answer:'Sequence executed as one', hint:'Transaction = sequence executed as one.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Horizontal scaling in DB means?', options:['Distribute data across machines','Increase CPU','Increase RAM','Encrypt DB'], answer:'Distribute data across machines', hint:'Horizontal scaling = distribute data across machines.'},
+
+// --- Databases True/False ---
+// Easy
+{category:'Databases', type:'TF', difficulty:'Easy', question:'SQL is used for querying databases.', answer:'True', hint:'SQL = database query language.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'MongoDB is an SQL database.', answer:'False', hint:'MongoDB = NoSQL database.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'PRIMARY KEY uniquely identifies a record.', answer:'True', hint:'Primary key = unique identifier.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'DROP command removes a table in SQL.', answer:'True', hint:'DROP removes a table.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'DBMS stands for Database Management System.', answer:'True', hint:'DBMS abbreviation.'},
+
+// Medium
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Normalization is used to remove redundancy.', answer:'True', hint:'Normalization = remove redundancy.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'JOIN is used to combine tables.', answer:'True', hint:'JOIN = combine tables.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Indexing slows down searches.', answer:'False', hint:'Index speeds searches.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'ACID properties ensure reliability of transactions.', answer:'True', hint:'ACID properties = reliability of transactions.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'UPDATE command modifies existing data.', answer:'True', hint:'UPDATE modifies data.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Key-value stores are a type of SQL database.', answer:'False', hint:'Key-value = NoSQL storage type.'},
+
+// Hard
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Sharding splits data for better performance.', answer:'True', hint:'Sharding = split data for performance.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'LEFT JOIN returns all left table records plus matched right table records.', answer:'True', hint:'LEFT JOIN = all left + matched right records.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Denormalization is used for performance optimization.', answer:'True', hint:'Denormalization = combine tables for performance.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Neo4j is a graph database.', answer:'True', hint:'Neo4j = graph database.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Transaction executes as a single unit.', answer:'True', hint:'Transaction = sequence executed as one.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Horizontal scaling means increasing data distribution across machines.', answer:'True', hint:'Horizontal scaling = distribute data across machines.'},
+
+// --- General Knowledge (Tech) MCQs ---
+// Easy
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Who created Java?', options:['James Gosling','Linus Torvalds','Dennis Ritchie','Bjarne Stroustrup'], answer:'James Gosling', hint:'Java creator.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'HTTP stands for?', options:['HyperText Transfer Protocol','Hyperlink Text Transfer Protocol','High Transfer Text Protocol','Hyper Tool Transfer Protocol'], answer:'HyperText Transfer Protocol', hint:'HTTP full form.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Who is known as the father of computers?', options:['Charles Babbage','Alan Turing','Steve Jobs','Bill Gates'], answer:'Charles Babbage', hint:'Father of computers.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'What does an OS primarily do?', options:['Manages hardware/software','Compiles code','Designs websites','Encrypts files'], answer:'Manages hardware/software', hint:'OS function = manage hardware/software.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Which OS is open-source?', options:['Linux','Windows','macOS','iOS'], answer:'Linux', hint:'Open-source OS.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'IoT stands for?', options:['Internet of Things','Internet of Technology','Interface of Things','Input of Tech'], answer:'Internet of Things', hint:'IoT full form.'},
+
+// Medium
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which is an example of cloud storage?', options:['Google Drive','Linux','Windows','Python'], answer:'Google Drive', hint:'Cloud storage example.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which language is popular for AI development?', options:['Python','C','Java','HTML'], answer:'Python', hint:'AI development language.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'API stands for?', options:['Application Programming Interface','Automatic Program Integration','Advanced Programming Interface','App Programming Internet'], answer:'Application Programming Interface', hint:'API abbreviation.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Router connects?', options:['Networks','CPU Cores','Memory Blocks','Databases'], answer:'Networks', hint:'Router = connects networks.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which company manufactures microprocessors?', options:['Intel','Microsoft','Apple','IBM'], answer:'Intel', hint:'Microprocessor company.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which tool is used for version control?', options:['Git','Docker','Jenkins','Kubernetes'], answer:'Git', hint:'Version control tool.'},
+
+// Hard
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Who is known as the father of AI?', options:['John McCarthy','Alan Turing','Geoffrey Hinton','Andrew Ng'], answer:'John McCarthy', hint:'Father of AI.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Edge computing processes data where?', options:['Near the data source','In the cloud only','Central server','On user devices only'], answer:'Near the data source', hint:'Edge computing = process near source.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'SFTP is used for?', options:['Secure File Transfer','Simple File Text','Server File Tracking','System FTP'], answer:'Secure File Transfer', hint:'SFTP = secure file transfer.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Blockchain is?', options:['Decentralized ledger','Centralized database','Programming language','Cloud service'], answer:'Decentralized ledger', hint:'Blockchain = decentralized ledger.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Latency refers to?', options:['Time delay in transfer','Network speed','CPU usage','Storage capacity'], answer:'Time delay in transfer', hint:'Latency = time delay in transfer.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Container in cloud computing?', options:['Package app + dependencies','Virtual machine only','Database storage','Network switch'], answer:'Package app + dependencies', hint:'Container = package app + dependencies.'},
+
+// --- General Knowledge (Tech) True/False ---
+// Easy
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Java was created by James Gosling.', answer:'True', hint:'Java creator.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'HTTP stands for HyperText Transfer Protocol.', answer:'True', hint:'HTTP full form.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Charles Babbage is known as the father of computers.', answer:'True', hint:'Father of computers.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'An OS primarily manages hardware and software.', answer:'True', hint:'OS function = manage hardware/software.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Linux is an open-source OS.', answer:'True', hint:'Open-source OS.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'IoT stands for Internet of Things.', answer:'True', hint:'IoT full form.'},
+
+// Medium
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Google Drive is an example of cloud storage.', answer:'True', hint:'Cloud storage example.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Python is popular for AI development.', answer:'True', hint:'AI development language.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'API stands for Application Programming Interface.', answer:'True', hint:'API abbreviation.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'A router connects networks.', answer:'True', hint:'Router = connects networks.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Intel manufactures microprocessors.', answer:'True', hint:'Microprocessor company.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Git is a version control tool.', answer:'True', hint:'Version control tool.'},
+
+// Hard
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'John McCarthy is known as the father of AI.', answer:'True', hint:'Father of AI.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Edge computing processes data near the source.', answer:'True', hint:'Edge computing = process near source.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'SFTP is used for secure file transfer.', answer:'True', hint:'SFTP = secure file transfer.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Blockchain is a decentralized ledger.', answer:'True', hint:'Blockchain = decentralized ledger.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Latency refers to the time delay in data transfer.', answer:'True', hint:'Latency = time delay in transfer.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'A container packages an app with its dependencies.', answer:'True', hint:'Container = package app + dependencies.'},
+
+];
+
+/* ---------- App state ---------- */
+let selectedCategory = "";
+let selectedDifficulty = "";
+let selectedType = "";
+let questions = [];        // final questions to ask (length 6)
+let currentIndex = 0;
+let score = 0;
+let timerInterval = null;
+let timeLeft = 30;
+let answersSummary = [];
+
+/* ---------- UI nodes ---------- */
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const app = document.getElementById('app');
+const titleScreen = document.getElementById('titleScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+
+const quizCategory = document.getElementById('quizCategory');
+const quizMeta = document.getElementById('quizMeta');
+
+const timerEl = document.getElementById('timer');
+const progressFill = document.getElementById('progressFill');
+
+const questionText = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+
+const hintWrap = document.getElementById('hintWrap');
+const hintToggle = document.getElementById('hintToggle');
+const hintContent = document.getElementById('hintContent');
+const hintText = document.getElementById('hintText');
+
+const nextBtn = document.getElementById('nextBtn');
+
+const scoreDisplay = document.getElementById('scoreDisplay');
+const qaList = document.getElementById('qaList');
+
+/* ---------- Utilities ---------- */
+function pickMatching(category,difficulty,type){
+  return staticBank.filter(q =>
+    q.category === category && q.difficulty === difficulty && q.type === type
+  );
+}
+function makePlaceholder(category,difficulty,type, n){
+  // generate friendly placeholder questions to ensure 6 available
+  const items = [];
+  for(let i=1;i<=n;i++){
+    items.push({
+      category, difficulty, type,
+      question: `${category} — ${difficulty} sample question ${i} (${type})`,
+      options: type==="MCQ"?["Option A","Option B","Option C","Option D"]:undefined,
+      answer: type==="MCQ" ? "Option A" : "True",
+      hint: `This is a placeholder hint for ${category} ${difficulty} Q${i}. Replace with a real question in the bank.`
+    });
+  }
+  return items;
+}
+
+/* ---------- Build final question list (6 questions) ---------- */
+function prepareQuestions(cat,diff,type){
+  const found = pickMatching(cat,diff,type);
+  const needed = 6;
+  if(found.length >= needed){
+    // take random subset of 6
+    const shuffled = [...found].sort(()=>Math.random()-0.5);
+    return shuffled.slice(0,needed);
+  } else {
+    // use all found + generate placeholders to fill up
+    const deficit = needed - found.length;
+    const placeholders = makePlaceholder(cat,diff,type, deficit);
+    return [...found, ...placeholders];
+  }
+}
+
+/* ---------- Start quiz ---------- */
+startBtn.addEventListener('click', ()=> {
+  const cat = document.getElementById('categorySelect').value;
+  const diff = document.getElementById('difficultySelect').value;
+  const type = document.getElementById('typeSelect').value;
+  if(!cat || !diff || !type){
+    alert("Please choose Category, Difficulty and Type before starting.");
+    return;
+  }
+  selectedCategory = cat; selectedDifficulty = diff; selectedType = type;
+  // prepare questions (6)
+  questions = prepareQuestions(cat,diff,type);
+  qTotal.textContent = questions.length;
+  // set UI
+  quizCategory.textContent = selectedCategory;
+  quizMeta.textContent = `${selectedDifficulty} • ${selectedType}`;
+  titleScreen.style.display = 'none';
+  quizScreen.style.display = 'block';
+  resultScreen.style.display = 'none';
+  currentIndex = 0; score = 0; answersSummary = [];
+  renderQuestion();
+  startTimer();
+});
+
+/* ---------- Render a question ---------- */
+function renderQuestion(){
+  const q = questions[currentIndex];
+  questionText.textContent = `Q${currentIndex+1}. ${q.question}`;
+  optionsContainer.innerHTML = '';
+  // options: if q.options exists use it, else for True/False show buttons
+  const opts = q.options && q.options.length ? q.options : (q.type === "MCQ" ? ["Option A","Option B","Option C","Option D"] : ["True","False"]);
+  opts.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'optBtn';
+    b.textContent = opt;
+    b.onclick = ()=> handleAnswer(opt,b);
+    optionsContainer.appendChild(b);
+  });
+  // hint toggle always present but closed
+  hintContent.classList.remove('open');
+  hintText.textContent = ''; // clear until user opens after answering (but per your latest, hint box outline present always — content available after selecting or can be shown even before)
+  // We'll place the hint text but hide content until user toggles it.
+  hintText.textContent = q.hint || "No hint available.";
+  hintToggle.querySelector('small').textContent = 'Click here for a hint';
+  qIndex.textContent = (currentIndex+1);
+  updateProgress();
+  // ensure next button is enabled only after answer (we'll disable initially)
+  nextBtn.disabled = true;
+}
+
+/* ---------- Handle answer selection ---------- */
+function handleAnswer(selected, buttonEl){
+  // disable all buttons
+  Array.from(optionsContainer.children).forEach(b => b.disabled = true);
+  const q = questions[currentIndex];
+  const correct = selected === q.answer;
+  // style the clicked button
+  if(correct){
+    buttonEl.classList.add('opt-correct');
+    score++;
+  } else {
+    buttonEl.classList.add('opt-wrong');
+    // highlight the correct option (if present in options)
+    Array.from(optionsContainer.children).forEach(b=>{
+      if(b.textContent === q.answer) b.classList.add('opt-correct');
+    });
+  }
+  // store summary
+  answersSummary.push({ question: q.question, selected, answer: q.answer, correct });
+  // show hint toggle (but do NOT auto-open)
+  hintToggle.style.display = 'flex';
+  nextBtn.disabled = false;
+  // stop timer for current question to avoid double skip — but allow auto next when time runs out is handled
+  clearInterval(timerInterval);
+}
+
+/* ---------- Hint toggle behavior: always visible outline, slide-down on click ---------- */
+hintToggle.addEventListener('click', ()=> {
+  // toggle the content's open class which animates max-height
+  if(hintContent.classList.contains('open')){
+    hintContent.classList.remove('open');
+    hintToggle.querySelector('small').textContent = 'Click here for a hint';
+  } else {
+    hintContent.classList.add('open');
+    hintToggle.querySelector('small').textContent = 'Hide hint';
+  }
+});
+
+/* ---------- Next question ---------- */
+nextBtn.addEventListener('click', ()=> {
+  currentIndex++;
+  if(currentIndex >= questions.length){
+    finishQuiz();
+    return;
+  }
+  // reset hint toggle & render next
+  hintContent.classList.remove('open');
+  hintToggle.querySelector('small').textContent = 'Click here for a hint';
+  renderQuestion();
+  startTimer();
+});
+
+/* ---------- Timer ---------- */
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  timerElUpdate();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    timerElUpdate();
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      // if user hasn't answered (nextBtn may be disabled), auto-progress: disable buttons and record no-answer
+      autoProgressOnTimeout();
+    }
+  }, 1000);
+}
+function timerElUpdate(){
+  timerEl.textContent = `⏱ ${timeLeft}s`;
+}
+function autoProgressOnTimeout(){
+  // if the current question hasn't been answered yet, simulate no selection
+  const q = questions[currentIndex];
+  const answered = answersSummary.length > currentIndex;
+  if(!answered){
+    // record as wrong with selected = 'No Answer'
+    answersSummary.push({ question: q.question, selected: 'No Answer', answer: q.answer, correct: false});
+    // disable option buttons
+    Array.from(optionsContainer.children).forEach(b=>b.disabled=true);
+    // mark correct option visually
+    Array.from(optionsContainer.children).forEach(b=>{
+      if(b.textContent === q.answer) b.classList.add('opt-correct');
+    });
+  }
+  // show hint toggle (but keep content hidden)
+  hintToggle.style.display = 'flex';
+  nextBtn.disabled = false;
+  // if user doesn't click next, do nothing — they must click next to continue (consistent with your flow)
+}
+
+/* ---------- Progress update ---------- */
+function updateProgress(){
+  const pct = Math.round(((currentIndex+1) / questions.length) * 100);
+  progressFill.style.width = pct + '%';
+}
+
+/* ---------- Finish & Results ---------- */
+function finishQuiz(){
+  clearInterval(timerInterval);
+  quizScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+  // compute score in case someone reached end without answering some
+  const total = questions.length;
+  const computedScore = answersSummary.reduce((s,a)=> s + (a.correct ? 1 : 0), 0);
+  scoreDisplay.textContent = `You scored ${computedScore} / ${total}`;
+  qaList.innerHTML = '';
+  answersSummary.forEach((a, idx) => {
+    const item = document.createElement('div');
+    item.className = 'qaItem';
+    item.innerHTML = `<div class="q"><strong>Q${idx+1}:</strong> ${a.question}</div>
+      <div class="a"><span class="${a.correct ? 'correct' : 'wrong'}">Your: ${a.selected}</span> &nbsp; • &nbsp; <span>Ans: ${a.answer}</span></div>`;
+    qaList.appendChild(item);
+  });
+}
+
+/* ---------- Restart ---------- */
+restartBtn.addEventListener('click', ()=> {
+  selectedCategory = selectedDifficulty = selectedType = "";
+  questions = []; currentIndex = 0; score = 0; answersSummary = [];
+  document.getElementById('categorySelect').value = "";
+  document.getElementById('difficultySelect').value = "";
+  document.getElementById('typeSelect').value = "";
+  resultScreen.style.display = 'none';
+  quizScreen.style.display = 'none';
+  titleScreen.style.display = 'block';
+});
+
+
+/* ---------- Accessibility: hide hint toggle initially until first render (still present visually) ---------- */
+hintToggle.style.display = 'flex';
+hintContent.classList.remove('open');
+hintText.textContent = '';
+</script>
+</body>
+</html>

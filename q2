@@ -1,0 +1,287 @@
+const quizData = [
+  // --- Programming MCQs ---
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which of the following is a Python data type?', options:['integer','string','list','All of the above'], answer:'All of the above', hint:'Python has types like numbers, text, and collections. Think broad.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'What does HTML stand for?', options:['HyperText Markup Language','HighText Machine Language','Hyperlink Text Management Language','HyperTool Multi Language'], answer:'HyperText Markup Language', hint:'HTML is the language browsers read to display web pages.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which symbol is used for comments in Python?', options:['//','#','<!-- -->','/* */'], answer:'#', hint:'In Python, single-line comments start with a character commonly used for “hashes.”'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'In JavaScript, which keyword is used to declare a variable?', options:['var','int','let','declare'], answer:'var', hint:'One JS keyword for variables is old-fashioned but still works.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which of the following is used to create a function in Python?', options:['func','define','def','function'], answer:'def', hint:'In Python, defining functions uses a 3-letter keyword starting with “d”.'},
+  {category:'Programming', type:'MCQ', difficulty:'Easy', question:'Which operator is used for addition in most programming languages?', options:['+','-','*','/'], answer:'+', hint:'Standard arithmetic operator for sum.'},
+
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following is a mutable data type in Python?', options:['Tuple','List','String','FrozenSet'], answer:'List', hint:'Mutable = can change after creation. Which Python type allows item updates?'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'What is the main purpose of an IDE (Integrated Development Environment)?', options:['To compile code only','To write, debug, and run code efficiently','To design websites only','To store data'], answer:'To write, debug, and run code efficiently', hint:'IDE = More than just compiling. It combines writing, debugging, and running code.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following best describes “inheritance” in OOP?', options:['A way to hide data','A way for a class to acquire properties and methods of another class','A way to overload functions','A method of error handling'], answer:'A way for a class to acquire properties and methods of another class', hint:'Inheritance = a class reuses features of another.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'What is a “stack” data structure primarily based on?', options:['FIFO (First In First Out)','LIFO (Last In First Out)','Random Access','Binary Tree'], answer:'LIFO (Last In First Out)', hint:'Stack = last in, first out.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'Which of the following is a compile-time error?', options:['Syntax error','Division by zero','Null pointer exception','Index out of range'], answer:'Syntax error', hint:'Compile-time error happens before execution, often due to syntax.'},
+  {category:'Programming', type:'MCQ', difficulty:'Medium', question:'In software development, what is “refactoring”?', options:['Writing new code from scratch','Improving existing code without changing its behavior','Removing bugs by changing logic','Optimizing hardware'], answer:'Improving existing code without changing its behavior', hint:'Refactoring = improving code structure, not changing its output.'},
+
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following is true about a “deadlock” in operating systems?', options:['It occurs when a program crashes unexpectedly','It occurs when two or more processes wait indefinitely for resources held by each other','It occurs when memory is full','It occurs during compilation'], answer:'It occurs when two or more processes wait indefinitely for resources held by each other', hint:'Deadlock = processes stuck waiting on each other forever.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'What is “polymorphism” in object-oriented programming?', options:['A function having multiple return types','The ability of objects to take many forms','A way to hide implementation details','A method to optimize memory usage'], answer:'The ability of objects to take many forms', hint:'Polymorphism = same interface, different behavior.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following sorting algorithms has the best average-case performance?', options:['Bubble Sort','Merge Sort','Selection Sort','Insertion Sort'], answer:'Merge Sort', hint:'Best average-case sort = divide & conquer beats simple comparison.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'In databases, what is “normalization”?', options:['Compressing data to save space','Structuring data to reduce redundancy and improve integrity','Backing up the database','Encrypting the database'], answer:'Structuring data to reduce redundancy and improve integrity', hint:'Normalization = organize data to remove repetition.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'Which of the following best describes “dead code elimination”?', options:['Removing code that never executes','Deleting comments','Optimizing loops','Refactoring functions'], answer:'Removing code that never executes', hint:'Dead code elimination = remove unused or unreachable code.'},
+  {category:'Programming', type:'MCQ', difficulty:'Hard', question:'In networking, what is the main difference between TCP and UDP?', options:['TCP is faster than UDP','TCP is connection-oriented, UDP is connectionless','UDP guarantees delivery, TCP does not','TCP works only on local networks'], answer:'TCP is connection-oriented, UDP is connectionless', hint:'TCP vs UDP = think reliability vs speed.'},
+
+  // --- Programming True/False ---
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'Python is a high-level programming language.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'JavaScript can only run on the server side.', answer:'False', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'A list in Python is mutable.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'HTML is a programming language.', answer:'False', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'The + operator can be used to add numbers in most programming languages.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+  {category:'Programming', type:'TF', difficulty:'Easy', question:'C++ supports object-oriented programming.', answer:'True', hint:'Focus on keywords like “only,” “always,” “never,” “sometimes.”'},
+
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'In Python, tuples are immutable.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Inheritance allows a class to reuse properties of another class.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'A stack follows the FIFO principle.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Accessing an element by index in an array has O(1) time complexity.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Syntax errors are detected at runtime.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Medium', question:'Refactoring changes the behavior of the program.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'A deadlock can occur when multiple processes wait indefinitely for each other’s resources.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Polymorphism allows objects to take multiple forms.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Merge sort has a better average-case performance than bubble sort.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Regularization techniques like L1 and L2 increase overfitting.', answer:'False', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Neural networks with multiple hidden layers are called deep neural networks.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+  {category:'Programming', type:'TF', difficulty:'Hard', question:'Vanishing gradients can slow down learning in deep layers.', answer:'True', hint:'For programming/ML, relate statements to definitions and properties.'},
+
+  // --- AI & ML MCQs ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'What does “ML” stand for?', options:['Machine Learning','Mobile Learning','Multi Language','Model Logic'], answer:'Machine Learning', hint:'ML abbreviation.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of the following is a type of machine learning?', options:['Supervised Learning','Automated Learning','Conditional Learning','Reactive Learning'], answer:'Supervised Learning', hint:'Supervised vs other learning types.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'What is the main goal of AI (Artificial Intelligence)?', options:['To make computers perform tasks intelligently','To store large amounts of data','To create faster hardware','To replace internet'], answer:'To make computers perform tasks intelligently', hint:'AI goal: make machines act “intelligently.”'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of these is an example of AI in daily life?', options:['Voice assistants (e.g., Siri, Alexa)','Calculator','Electric fan','Light bulb'], answer:'Voice assistants (e.g., Siri, Alexa)', hint:'Real-world AI: devices that understand language or context.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'In machine learning, what is “training data”?', options:['Data used to test the model','Data used to teach the model patterns','Data stored in database','Data used for visualization'], answer:'Data used to teach the model patterns', hint:'Training data teaches patterns.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Easy', question:'Which of the following is a popular Python library for ML?', options:['NumPy','Pandas','scikit-learn','Matplotlib'], answer:'scikit-learn', hint:'Popular ML Python library (focus on learning algorithms).'},
+  // --- AI & ML MCQs (Medium) ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is overfitting in ML?', options:['Model performs well on training data but poorly on new data','Model performs well on new data but poorly on training data','Model memorizes nothing','Model predicts perfectly'], answer:'Model performs well on training data but poorly on new data', hint:'Overfitting = model memorizes training, fails on new data.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'In ML, what is a label?', options:['Input data','The answer the model predicts','Model parameter','Random noise'], answer:'The answer the model predicts', hint:'Label = the “answer” the model predicts.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'Which technique groups data without labels?', options:['Classification','Clustering','Regression','Normalization'], answer:'Clustering', hint:'Clustering = grouping without labels.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is cross-validation?', options:['Training on all data','Checking model on unseen data','Testing multiple models randomly','Cleaning data'], answer:'Checking model on unseen data', hint:'Cross-validation = checking model on unseen data.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'Which metric is commonly used for classification?', options:['Accuracy','Variance','Correlation','Sum'], answer:'Accuracy', hint:'Accuracy = common metric for classification.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Medium', question:'What is feature scaling?', options:['Changing labels','Normalizing feature ranges','Encoding categories','Shuffling data'], answer:'Normalizing feature ranges', hint:'Feature scaling = normalize feature ranges.'},
+
+  // --- AI & ML MCQs (Hard) ---
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Which optimization method minimizes loss in ML?', options:['Gradient Descent','Random Search','Breadth-First Search','Hill Climbing'], answer:'Gradient Descent', hint:'Gradient Descent minimizes loss.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'What is the curse of dimensionality?', options:['Too few features','Too many features make learning hard','Model runs faster','Model becomes simpler'], answer:'Too many features make learning hard', hint:'Curse of dimensionality = too many features make learning hard.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Deep neural networks have how many hidden layers?', options:['1','2','Multiple','None'], answer:'Multiple', hint:'Deep neural networks = multiple hidden layers.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'In reinforcement learning, what does a policy define?', options:['Input features','Actions per state','Model architecture','Learning rate'], answer:'Actions per state', hint:'Reinforcement learning policy = defines actions per state.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'Which regularization technique prevents overfitting by penalizing large weights?', options:['L1/L2','Dropout','Early Stopping','Momentum'], answer:'L1/L2', hint:'L1/L2 regularization = prevent overfitting by penalizing large weights.'},
+  {category:'AI & ML', type:'MCQ', difficulty:'Hard', question:'What is vanishing gradient?', options:['Gradient becomes zero slowing learning','Gradient increases too fast','Gradient is irrelevant','Gradient is constant'], answer:'Gradient becomes zero slowing learning', hint:'Vanishing gradient = slows learning in deep layers.'},
+
+  // --- AI & ML True/False ---
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Machine Learning is a subset of AI.', answer:'True', hint:'Focus on AI/ML definitions.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Supervised learning uses labeled data.', answer:'True', hint:'Supervised vs other learning types.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'AI cannot process natural language.', answer:'False', hint:'Real-world AI: devices that understand language or context.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'Training data is used to teach patterns to a model.', answer:'True', hint:'Training data teaches patterns.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'scikit-learn is a Python library used for ML.', answer:'True', hint:'Popular ML Python library.'},
+  {category:'AI & ML', type:'TF', difficulty:'Easy', question:'AI systems are always conscious.', answer:'False', hint:'Focus on realistic AI capabilities.'},
+
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Overfitting occurs when a model memorizes training data but fails on new data.', answer:'True', hint:'Overfitting = model memorizes training, fails on new data.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Clustering requires labeled data.', answer:'False', hint:'Clustering = grouping without labels.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Cross-validation checks model performance on unseen data.', answer:'True', hint:'Cross-validation = checking model on unseen data.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Accuracy is a common metric for regression tasks.', answer:'False', hint:'Accuracy = common metric for classification.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Feature scaling normalizes ranges of features.', answer:'True', hint:'Feature scaling = normalize feature ranges.'},
+  {category:'AI & ML', type:'TF', difficulty:'Medium', question:'Labels are input data in ML.', answer:'False', hint:'Label = the “answer” the model predicts.'},
+
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Gradient Descent minimizes the loss function.', answer:'True', hint:'Gradient Descent minimizes loss.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Too many features can make learning harder.', answer:'True', hint:'Curse of dimensionality = too many features make learning hard.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Deep neural networks have multiple hidden layers.', answer:'True', hint:'Deep neural networks = multiple hidden layers.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Reinforcement learning policy defines the model architecture.', answer:'False', hint:'Reinforcement learning policy = defines actions per state.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'L1/L2 regularization helps prevent overfitting.', answer:'True', hint:'L1/L2 regularization = prevent overfitting by penalizing large weights.'},
+  {category:'AI & ML', type:'TF', difficulty:'Hard', question:'Vanishing gradients can slow down learning in deep layers.', answer:'True', hint:'Vanishing gradient = slows learning in deep layers.'},
+
+// --- Cybersecurity MCQs ---
+// Easy
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'What does “VPN” stand for?', options:['Virtual Private Network','Virtual Public Network','Verified Private Network','Variable Protocol Network'], answer:'Virtual Private Network', hint:'VPN = hides traffic & encrypts.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which of these is a common password attack?', options:['Phishing','Brute Force','Social Engineering','DDoS'], answer:'Brute Force', hint:'Brute force = trying all passwords.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'What does HTTPS indicate?', options:['HyperText Transfer Protocol Standard','Secure communication over the internet','High Transfer Protocol System','None'], answer:'Secure communication over the internet', hint:'HTTPS = secure web connection.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which device is used to block unauthorized network access?', options:['Switch','Firewall','Router','Modem'], answer:'Firewall', hint:'Firewall = blocks unauthorized access.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Which of the following is a type of malware?', options:['Virus','Python','TCP','Firewall'], answer:'Virus', hint:'Virus = malware type.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Easy', question:'Strong passwords typically include:', options:['Only letters','Only numbers','Letters, numbers, and symbols','Only symbols'], answer:'Letters, numbers, and symbols', hint:'Strong password = mix letters, numbers, symbols.'},
+
+// Medium
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is a “zero-day” vulnerability?', options:['A virus discovered today','A software flaw unknown to developers','Malware that deletes files','None'], answer:'A software flaw unknown to developers', hint:'Zero-day = unknown flaw.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'Which cryptographic technique uses two keys?', options:['Symmetric','Asymmetric','Hashing','Compression'], answer:'Asymmetric', hint:'Two-key crypto = public & private.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is “social engineering” in cybersecurity?', options:['Hacking using physical devices','Tricking people into revealing confidential info','Writing malware','Encrypting messages'], answer:'Tricking people into revealing confidential info', hint:'Social engineering = trick humans.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'Which protocol is secure for sending emails?', options:['HTTP','SMTP','SMTPS','FTP'], answer:'SMTPS', hint:'SMTPS = secure email protocol.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What is a common sign of phishing?', options:['Unexpected email requesting personal info','Slow internet','Computer beeping','High CPU usage'], answer:'Unexpected email requesting personal info', hint:'Phishing = email asks for info unexpectedly.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Medium', question:'What does SSL/TLS do?', options:['Encrypts network traffic','Deletes malware','Manages CPU load','Stores passwords'], answer:'Encrypts network traffic', hint:'SSL/TLS = encrypt network traffic.'},
+
+// Hard
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which attack exploits buffer overflow vulnerabilities?', options:['SQL Injection','DDoS','Stack Smashing','Phishing'], answer:'Stack Smashing', hint:'Buffer overflow exploit = stack smashing.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'What is the difference between symmetric and asymmetric encryption?', options:['Symmetric uses two keys, asymmetric uses one','Symmetric uses one key, asymmetric uses two','Both use one key','Both use two keys'], answer:'Symmetric uses one key, asymmetric uses two', hint:'Symmetric vs asymmetric = number of keys.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which protocol is considered more secure than WPA for Wi-Fi?', options:['WEP','WPA2','FTP','HTTP'], answer:'WPA2', hint:'WPA2 > WEP = Wi-Fi security.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'What is a “man-in-the-middle” attack?', options:['Attacker intercepts and alters communication','Attacker floods network','Attacker steals CPU cycles','Attacker deletes files'], answer:'Attacker intercepts and alters communication', hint:'Man-in-the-middle = intercept & change data.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which of the following is a key principle of cybersecurity?', options:['Confidentiality, Integrity, Availability','Speed, Accuracy, Redundancy','CPU, RAM, Storage','None'], answer:'Confidentiality, Integrity, Availability', hint:'CIA triad = core cybersecurity principle.'},
+{category:'Cybersecurity', type:'MCQ', difficulty:'Hard', question:'Which hashing algorithm is considered insecure today?', options:['SHA-256','MD5','SHA-1','Bcrypt'], answer:'MD5', hint:'MD5 = outdated hash.'},
+
+// --- Cybersecurity True/False ---
+// Easy
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'VPN stands for Virtual Private Network.', answer:true, hint:'VPN = hides traffic & encrypts.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Brute force is a type of password attack.', answer:true, hint:'Brute force = trying all passwords.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'HTTPS ensures secure communication over the internet.', answer:true, hint:'HTTPS = secure web connection.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'A firewall blocks unauthorized network access.', answer:true, hint:'Firewall = blocks unauthorized access.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Virus is a type of malware.', answer:true, hint:'Virus = malware type.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Easy', question:'Strong passwords contain letters, numbers, and symbols.', answer:true, hint:'Strong password = mix letters, numbers, symbols.'},
+
+// Medium
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'A zero-day vulnerability is unknown to software developers.', answer:true, hint:'Zero-day = unknown flaw.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Asymmetric encryption uses two keys: public and private.', answer:true, hint:'Two-key crypto = public & private.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Social engineering tricks people into revealing confidential information.', answer:true, hint:'Social engineering = trick humans.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'SMTPS is a secure protocol for sending emails.', answer:true, hint:'SMTPS = secure email protocol.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'Phishing emails often request personal information unexpectedly.', answer:true, hint:'Phishing = email asks for info unexpectedly.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Medium', question:'SSL/TLS encrypts network traffic.', answer:true, hint:'SSL/TLS = encrypt network traffic.'},
+
+// Hard
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Stack smashing exploits buffer overflow vulnerabilities.', answer:true, hint:'Buffer overflow exploit = stack smashing.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Symmetric encryption uses one key; asymmetric encryption uses two keys.', answer:true, hint:'Symmetric vs asymmetric = number of keys.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'WPA2 is more secure than WEP for Wi-Fi networks.', answer:true, hint:'WPA2 > WEP = Wi-Fi security.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Man-in-the-middle attacks intercept and alter communication.', answer:true, hint:'Man-in-the-middle = intercept & change data.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'Confidentiality, Integrity, and Availability are key principles of cybersecurity.', answer:true, hint:'CIA triad = core cybersecurity principle.'},
+{category:'Cybersecurity', type:'TF', difficulty:'Hard', question:'MD5 hashing algorithm is considered insecure today.', answer:true, hint:'MD5 = outdated hash.'},
+
+// --- Cloud Computing & DevOps MCQs ---
+// Easy
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Which of the following is a popular cloud provider?', options:['AWS','Intel','Oracle','Cisco'], answer:'AWS', hint:'Popular cloud provider.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'SaaS stands for Software as a Service.', options:['True','False'], answer:'True', hint:'SaaS = software via cloud.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Which tool is used for version control?', options:['Git','Docker','Jenkins','Ansible'], answer:'Git', hint:'Git = version control.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'DevOps combines which two roles?', options:['Development and Operations','Development and Marketing','Design and Operations','Deployment and Security'], answer:'Development and Operations', hint:'DevOps combines what two roles?'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'Docker is primarily used for?', options:['Containerization','Monitoring','CI/CD','Code Compilation'], answer:'Containerization', hint:'Docker = containerization.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Easy', question:'IaaS stands for?', options:['Infrastructure as a Service','Internet as a Service','Integration as a Service','Information as a Service'], answer:'Infrastructure as a Service', hint:'IaaS = virtual machines + storage.'},
+
+// Medium
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'What does CI/CD stand for?', options:['Continuous Integration/Continuous Deployment','Cloud Integration/Cloud Deployment','Code Integration/Code Deployment','Container Integration/Container Deployment'], answer:'Continuous Integration/Continuous Deployment', hint:'CI/CD = integrate & deploy continuously.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which tool automates configuration management?', options:['Jenkins','Docker','Ansible','Git'], answer:'Ansible', hint:'Ansible = automated configuration management.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which is an example of a public cloud?', options:['AWS','Private Server','Local VM','Personal Laptop'], answer:'AWS', hint:'Public cloud example.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Horizontal scaling means?', options:['Adding more servers','Increasing server CPU','Increasing storage only','Reducing latency'], answer:'Adding more servers', hint:'Horizontal scaling = add more servers.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Which tool is used to manage containers?', options:['Docker','Kubernetes','Git','Jenkins'], answer:'Kubernetes', hint:'Kubernetes = manage containers.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Medium', question:'Agile is related to?', options:['DevOps practices','Database management','Network security','Frontend development'], answer:'DevOps practices', hint:'Agile = DevOps practice.'},
+
+// Hard
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'What does IaC stand for?', options:['Infrastructure as Code','Integration and Control','Internet as Code','Instance as Cloud'], answer:'Infrastructure as Code', hint:'IaC = manage infrastructure via code.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Jenkins and GitHub Actions are used for?', options:['CI/CD automation','Containerization','Virtualization','Monitoring'], answer:'CI/CD automation', hint:'Jenkins + GitHub Actions integration.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Blue-green deployment is used to?', options:['Reduce downtime during updates','Increase security','Improve CPU usage','Monitor traffic'], answer:'Reduce downtime during updates', hint:'Blue-green deployment = reduce downtime during updates.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'PaaS abstracts what from developers?', options:['Infrastructure','Code','UI','Applications'], answer:'Infrastructure', hint:'PaaS = abstracts infrastructure from devs.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Rolling update is used for?', options:['Updating servers gradually','Instant system upgrade','Security patching only','Network routing'], answer:'Updating servers gradually', hint:'Rolling update = update servers gradually.'},
+{category:'Cloud Computing', type:'MCQ', difficulty:'Hard', question:'Which tool is used to monitor metrics in DevOps?', options:['Prometheus','Docker','Git','Jenkins'], answer:'Prometheus', hint:'Prometheus = monitor metrics.'},
+
+// --- Cloud Computing & DevOps True/False ---
+// Easy
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'SaaS stands for Software as a Service.', answer:'True', hint:'SaaS = software via cloud.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'Git is used for containerization.', answer:'False', hint:'Git is used for version control, not containerization.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'Docker is primarily used for containerization.', answer:'True', hint:'Docker = containerization.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'DevOps combines Development and Marketing roles.', answer:'False', hint:'DevOps combines Development and Operations.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Easy', question:'IaaS stands for Infrastructure as a Service.', answer:'True', hint:'IaaS = virtual machines + storage.'},
+
+// Medium
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'CI/CD stands for Continuous Integration and Continuous Deployment.', answer:'True', hint:'CI/CD = integrate & deploy continuously.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Ansible is used for automated configuration management.', answer:'True', hint:'Ansible = automated configuration management.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Horizontal scaling means increasing CPU power on a single server.', answer:'False', hint:'Horizontal scaling = add more servers.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Kubernetes is used to manage containers.', answer:'True', hint:'Kubernetes = manage containers.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Medium', question:'Agile is unrelated to DevOps practices.', answer:'False', hint:'Agile = DevOps practice.'},
+
+// Hard
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'IaC stands for Infrastructure as Code.', answer:'True', hint:'IaC = manage infrastructure via code.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Blue-green deployment increases downtime during updates.', answer:'False', hint:'Blue-green deployment = reduce downtime during updates.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'PaaS abstracts infrastructure from developers.', answer:'True', hint:'PaaS = abstracts infrastructure from devs.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Rolling update updates servers gradually.', answer:'True', hint:'Rolling update = update servers gradually.'},
+{category:'Cloud Computing', type:'TF', difficulty:'Hard', question:'Prometheus is used to monitor metrics in DevOps.', answer:'True', hint:'Prometheus = monitor metrics.'},
+
+// --- Databases MCQs ---
+// Easy
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'SQL is used for?', options:['Database queries','Networking','OS Management','Programming'], answer:'Database queries', hint:'SQL = database query language.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Which SQL command fetches data?', options:['SELECT','INSERT','UPDATE','DELETE'], answer:'SELECT', hint:'SELECT = fetch data.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'MongoDB is an example of?', options:['NoSQL','SQL','File System','Cloud Storage'], answer:'NoSQL', hint:'NoSQL = MongoDB.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'DBMS stands for?', options:['Database Management System','Data Backup Management System','Distributed Memory System','Data Base Multi System'], answer:'Database Management System', hint:'DBMS abbreviation.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Which command removes a table in SQL?', options:['DROP','DELETE','REMOVE','TRUNCATE'], answer:'DROP', hint:'DROP removes a table.'},
+{category:'Databases', type:'MCQ', difficulty:'Easy', question:'Primary key is used to?', options:['Uniquely identify a record','Encrypt data','Connect servers','Index files'], answer:'Uniquely identify a record', hint:'Primary key = unique identifier.'},
+
+// Medium
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Normalization in databases is for?', options:['Removing redundancy','Creating backups','Encrypting data','Indexing'], answer:'Removing redundancy', hint:'Normalization = remove redundancy.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'JOIN in SQL is used to?', options:['Combine tables','Remove tables','Update data','Fetch only primary key'], answer:'Combine tables', hint:'JOIN = combine tables.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Index in a database is used to?', options:['Speed up searches','Slow down searches','Encrypt data','Store backups'], answer:'Speed up searches', hint:'Index speeds searches.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'ACID properties ensure?', options:['Reliability of transactions','High CPU usage','Network security','Version control'], answer:'Reliability of transactions', hint:'ACID properties = reliability of transactions.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'UPDATE command in SQL?', options:['Modifies data','Deletes tables','Fetches records','Creates DB'], answer:'Modifies data', hint:'UPDATE modifies data.'},
+{category:'Databases', type:'MCQ', difficulty:'Medium', question:'Key-value store is a type of?', options:['NoSQL storage','SQL database','Graph DB','Relational DB'], answer:'NoSQL storage', hint:'Key-value = NoSQL storage type.'},
+
+// Hard
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Sharding is used for?', options:['Splitting data for performance','Joining tables','Deleting data','Encryption'], answer:'Splitting data for performance', hint:'Sharding = split data for performance.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'LEFT JOIN returns?', options:['All left + matched right records','All right + matched left','Only left records','Only right records'], answer:'All left + matched right records', hint:'LEFT JOIN = all left + matched right records.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Denormalization is for?', options:['Performance optimization','Security','Data deletion','Indexing'], answer:'Performance optimization', hint:'Denormalization = combine tables for performance.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Neo4j is an example of?', options:['Graph database','SQL DB','NoSQL DB','Cloud Storage'], answer:'Graph database', hint:'Neo4j = graph database.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Transaction in DB is?', options:['Sequence executed as one','Single query','Backup','Indexing'], answer:'Sequence executed as one', hint:'Transaction = sequence executed as one.'},
+{category:'Databases', type:'MCQ', difficulty:'Hard', question:'Horizontal scaling in DB means?', options:['Distribute data across machines','Increase CPU','Increase RAM','Encrypt DB'], answer:'Distribute data across machines', hint:'Horizontal scaling = distribute data across machines.'},
+
+// --- Databases True/False ---
+// Easy
+{category:'Databases', type:'TF', difficulty:'Easy', question:'SQL is used for querying databases.', answer:'True', hint:'SQL = database query language.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'MongoDB is an SQL database.', answer:'False', hint:'MongoDB = NoSQL database.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'PRIMARY KEY uniquely identifies a record.', answer:'True', hint:'Primary key = unique identifier.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'DROP command removes a table in SQL.', answer:'True', hint:'DROP removes a table.'},
+{category:'Databases', type:'TF', difficulty:'Easy', question:'DBMS stands for Database Management System.', answer:'True', hint:'DBMS abbreviation.'},
+
+// Medium
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Normalization is used to remove redundancy.', answer:'True', hint:'Normalization = remove redundancy.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'JOIN is used to combine tables.', answer:'True', hint:'JOIN = combine tables.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Indexing slows down searches.', answer:'False', hint:'Index speeds searches.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'ACID properties ensure reliability of transactions.', answer:'True', hint:'ACID properties = reliability of transactions.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'UPDATE command modifies existing data.', answer:'True', hint:'UPDATE modifies data.'},
+{category:'Databases', type:'TF', difficulty:'Medium', question:'Key-value stores are a type of SQL database.', answer:'False', hint:'Key-value = NoSQL storage type.'},
+
+// Hard
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Sharding splits data for better performance.', answer:'True', hint:'Sharding = split data for performance.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'LEFT JOIN returns all left table records plus matched right table records.', answer:'True', hint:'LEFT JOIN = all left + matched right records.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Denormalization is used for performance optimization.', answer:'True', hint:'Denormalization = combine tables for performance.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Neo4j is a graph database.', answer:'True', hint:'Neo4j = graph database.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Transaction executes as a single unit.', answer:'True', hint:'Transaction = sequence executed as one.'},
+{category:'Databases', type:'TF', difficulty:'Hard', question:'Horizontal scaling means increasing data distribution across machines.', answer:'True', hint:'Horizontal scaling = distribute data across machines.'},
+
+// --- General Knowledge (Tech) MCQs ---
+// Easy
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Who created Java?', options:['James Gosling','Linus Torvalds','Dennis Ritchie','Bjarne Stroustrup'], answer:'James Gosling', hint:'Java creator.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'HTTP stands for?', options:['HyperText Transfer Protocol','Hyperlink Text Transfer Protocol','High Transfer Text Protocol','Hyper Tool Transfer Protocol'], answer:'HyperText Transfer Protocol', hint:'HTTP full form.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Who is known as the father of computers?', options:['Charles Babbage','Alan Turing','Steve Jobs','Bill Gates'], answer:'Charles Babbage', hint:'Father of computers.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'What does an OS primarily do?', options:['Manages hardware/software','Compiles code','Designs websites','Encrypts files'], answer:'Manages hardware/software', hint:'OS function = manage hardware/software.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'Which OS is open-source?', options:['Linux','Windows','macOS','iOS'], answer:'Linux', hint:'Open-source OS.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Easy', question:'IoT stands for?', options:['Internet of Things','Internet of Technology','Interface of Things','Input of Tech'], answer:'Internet of Things', hint:'IoT full form.'},
+
+// Medium
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which is an example of cloud storage?', options:['Google Drive','Linux','Windows','Python'], answer:'Google Drive', hint:'Cloud storage example.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which language is popular for AI development?', options:['Python','C','Java','HTML'], answer:'Python', hint:'AI development language.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'API stands for?', options:['Application Programming Interface','Automatic Program Integration','Advanced Programming Interface','App Programming Internet'], answer:'Application Programming Interface', hint:'API abbreviation.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Router connects?', options:['Networks','CPU Cores','Memory Blocks','Databases'], answer:'Networks', hint:'Router = connects networks.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which company manufactures microprocessors?', options:['Intel','Microsoft','Apple','IBM'], answer:'Intel', hint:'Microprocessor company.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Medium', question:'Which tool is used for version control?', options:['Git','Docker','Jenkins','Kubernetes'], answer:'Git', hint:'Version control tool.'},
+
+// Hard
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Who is known as the father of AI?', options:['John McCarthy','Alan Turing','Geoffrey Hinton','Andrew Ng'], answer:'John McCarthy', hint:'Father of AI.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Edge computing processes data where?', options:['Near the data source','In the cloud only','Central server','On user devices only'], answer:'Near the data source', hint:'Edge computing = process near source.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'SFTP is used for?', options:['Secure File Transfer','Simple File Text','Server File Tracking','System FTP'], answer:'Secure File Transfer', hint:'SFTP = secure file transfer.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Blockchain is?', options:['Decentralized ledger','Centralized database','Programming language','Cloud service'], answer:'Decentralized ledger', hint:'Blockchain = decentralized ledger.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Latency refers to?', options:['Time delay in transfer','Network speed','CPU usage','Storage capacity'], answer:'Time delay in transfer', hint:'Latency = time delay in transfer.'},
+{category:'General Knowledge', type:'MCQ', difficulty:'Hard', question:'Container in cloud computing?', options:['Package app + dependencies','Virtual machine only','Database storage','Network switch'], answer:'Package app + dependencies', hint:'Container = package app + dependencies.'},
+
+// --- General Knowledge (Tech) True/False ---
+// Easy
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Java was created by James Gosling.', answer:'True', hint:'Java creator.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'HTTP stands for HyperText Transfer Protocol.', answer:'True', hint:'HTTP full form.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Charles Babbage is known as the father of computers.', answer:'True', hint:'Father of computers.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'An OS primarily manages hardware and software.', answer:'True', hint:'OS function = manage hardware/software.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'Linux is an open-source OS.', answer:'True', hint:'Open-source OS.'},
+{category:'General Knowledge', type:'TF', difficulty:'Easy', question:'IoT stands for Internet of Things.', answer:'True', hint:'IoT full form.'},
+
+// Medium
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Google Drive is an example of cloud storage.', answer:'True', hint:'Cloud storage example.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Python is popular for AI development.', answer:'True', hint:'AI development language.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'API stands for Application Programming Interface.', answer:'True', hint:'API abbreviation.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'A router connects networks.', answer:'True', hint:'Router = connects networks.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Intel manufactures microprocessors.', answer:'True', hint:'Microprocessor company.'},
+{category:'General Knowledge', type:'TF', difficulty:'Medium', question:'Git is a version control tool.', answer:'True', hint:'Version control tool.'},
+
+// Hard
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'John McCarthy is known as the father of AI.', answer:'True', hint:'Father of AI.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Edge computing processes data near the source.', answer:'True', hint:'Edge computing = process near source.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'SFTP is used for secure file transfer.', answer:'True', hint:'SFTP = secure file transfer.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Blockchain is a decentralized ledger.', answer:'True', hint:'Blockchain = decentralized ledger.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'Latency refers to the time delay in data transfer.', answer:'True', hint:'Latency = time delay in transfer.'},
+{category:'General Knowledge', type:'TF', difficulty:'Hard', question:'A container packages an app with its dependencies.', answer:'True', hint:'Container = package app + dependencies.'},
+
+];
